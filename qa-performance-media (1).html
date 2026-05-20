@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA Process — Performance Media</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #2a2a38;
+    --gold: #f5c842;
+    --gold2: #e8a820;
+    --cyan: #00e5c8;
+    --red: #ff4d6d;
+    --blue: #4dabf7;
+    --purple: #b197fc;
+    --green: #69db7c;
+    --text: #e8e8f0;
+    --muted: #7a7a96;
+    --accent: #f5c842;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 60px 60px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'QA';
+    position: absolute;
+    right: -20px;
+    top: -40px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 280px;
+    color: var(--gold);
+    opacity: 0.03;
+    letter-spacing: -10px;
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-tag::before { content: '//'; color: var(--muted); }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 110px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 600px;
+    margin-top: 20px;
+    line-height: 1.8;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    font-family: 'Space Mono', monospace;
+  }
+  .hero-stat .num {
+    font-size: 28px;
+    color: var(--gold);
+    display: block;
+    font-weight: 700;
+  }
+  .hero-stat .label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+
+  /* SECTION HEADERS */
+  .section {
+    padding: 70px 60px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 40px;
+  }
+  .section-title .accent { color: var(--gold); }
+  .section-title .accent-cyan { color: var(--cyan); }
+  .section-title .accent-red { color: var(--red); }
+  .section-title .accent-blue { color: var(--blue); }
+  .section-title .accent-purple { color: var(--purple); }
+  .section-title .accent-green { color: var(--green); }
+
+  /* IMPORTANCE BLOCK */
+  .importance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2px;
+    margin-top: 30px;
+  }
+  .imp-card {
+    background: var(--surface);
+    padding: 28px;
+    border-top: 3px solid var(--gold);
+    transition: background 0.2s;
+  }
+  .imp-card:hover { background: var(--surface2); }
+  .imp-card .icon { font-size: 28px; margin-bottom: 14px; }
+  .imp-card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .imp-card p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+  /* CHANNEL TABS */
+  .channel-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 2px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    background: var(--surface);
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover, .tab-btn.active { color: #000; }
+  .tab-btn.social.active { background: var(--blue); }
+  .tab-btn.search.active { background: var(--green); }
+  .tab-btn.prog.active { background: var(--purple); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* PLATFORM CARDS */
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2px;
+  }
+  .platform-card {
+    background: var(--surface);
+    padding: 30px;
+  }
+  .platform-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .platform-logo {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .meta { background: #1877f2; }
+  .pinterest { background: #e60023; }
+  .youtube { background: #ff0000; }
+  .linkedin { background: #0077b5; }
+  .tiktok { background: #000; border: 1px solid #333; }
+  .snapchat { background: #fffc00; color: #000 !important; }
+  .google { background: linear-gradient(135deg,#4285f4,#ea4335,#fbbc05,#34a853); }
+  .microsoft { background: #00a4ef; }
+  .dv360 { background: #1a73e8; }
+  .ttd { background: #1c1c2e; border: 1px solid #444; }
+  .xandr { background: #6200ea; }
+  .amazon { background: #ff9900; }
+
+  .platform-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .platform-type {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .qa-list { list-style: none; }
+  .qa-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.5;
+  }
+  .qa-list li:last-child { border-bottom: none; }
+  .qa-list li::before {
+    content: '▸';
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .qa-list li strong { color: var(--text); font-weight: 500; }
+
+  /* CHECKLIST TABLES */
+  .checklist {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 20px;
+  }
+  .checklist th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .checklist td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  .checklist tr:hover td { background: var(--surface2); }
+  .checklist td:first-child { color: var(--text); font-weight: 500; width: 240px; }
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .badge-crit { background: rgba(255,77,109,0.2); color: var(--red); }
+  .badge-high { background: rgba(245,200,66,0.2); color: var(--gold); }
+  .badge-med { background: rgba(77,171,247,0.2); color: var(--blue); }
+
+  /* AD FORMATS */
+  .format-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 2px;
+    margin-top: 20px;
+  }
+  .format-card {
+    background: var(--surface);
+    padding: 22px;
+  }
+  .format-card h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .format-card ul { list-style: none; }
+  .format-card ul li {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; gap: 6px;
+  }
+  .format-card ul li::before { content: '—'; color: var(--border); }
+
+  /* RSA / MAKE GOOD SECTION */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 20px;
+  }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    padding: 30px;
+  }
+  .panel h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .panel-sub {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* TOOLS */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 2px;
+    margin-top: 20px;
+  }
+  .tool-card {
+    background: var(--surface);
+    padding: 24px;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tool-card:hover { background: var(--surface2); }
+  .tool-card.native { border-left-color: var(--blue); }
+  .tool-card.third { border-left-color: var(--purple); }
+  .tool-card.internal { border-left-color: var(--green); }
+  .tool-card.creative { border-left-color: var(--gold); }
+  .tool-card h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .tool-card .tool-type {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .tool-card p { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+  /* TEAM */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2px;
+    margin-top: 20px;
+  }
+  .team-card {
+    background: var(--surface);
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .team-card::after {
+    content: attr(data-num);
+    position: absolute;
+    right: -8px;
+    top: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    opacity: 0.04;
+    color: var(--gold);
+  }
+  .team-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .team-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .team-card ul { list-style: none; }
+  .team-card ul li {
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; gap: 8px;
+  }
+  .team-card ul li::before { content: '·'; color: var(--cyan); font-size: 16px; line-height: 1; }
+
+  /* PROCESS TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    margin-top: 30px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), var(--cyan), var(--purple));
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 32px;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -44px;
+    top: 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+  .timeline-item h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .timeline-item .t-step {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+  .timeline-item p { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 700px; }
+
+  /* SEVERITY TABLE */
+  .severity-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 20px;
+  }
+  @media (max-width: 700px) { .severity-grid { grid-template-columns: 1fr 1fr; } }
+  .sev-card {
+    padding: 24px;
+  }
+  .sev-p1 { background: rgba(255,77,109,0.12); border-top: 3px solid var(--red); }
+  .sev-p2 { background: rgba(245,200,66,0.08); border-top: 3px solid var(--gold); }
+  .sev-p3 { background: rgba(77,171,247,0.08); border-top: 3px solid var(--blue); }
+  .sev-p4 { background: rgba(105,219,124,0.08); border-top: 3px solid var(--green); }
+  .sev-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    margin-bottom: 4px;
+  }
+  .sev-p1 .sev-label { color: var(--red); }
+  .sev-p2 .sev-label { color: var(--gold); }
+  .sev-p3 .sev-label { color: var(--blue); }
+  .sev-p4 .sev-label { color: var(--green); }
+  .sev-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .sev-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* MAKE GOOD */
+  .makegood-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2px;
+    margin-top: 20px;
+  }
+  .mg-card {
+    background: var(--surface);
+    padding: 26px;
+    border-top: 3px solid var(--purple);
+  }
+  .mg-card h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .mg-card p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* BIG BRAND SECTION */
+  .brand-banner {
+    background: linear-gradient(135deg, rgba(245,200,66,0.08), rgba(0,229,200,0.05));
+    border: 1px solid rgba(245,200,66,0.2);
+    padding: 36px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .brand-banner::before {
+    content: '⚠';
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 100px;
+    opacity: 0.05;
+  }
+  .brand-banner h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .brand-banner p { font-size: 14px; color: var(--muted); max-width: 800px; line-height: 1.8; }
+
+  /* FINAL CHECKLIST */
+  .final-check {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2px;
+    margin-top: 20px;
+  }
+  .fc-group {
+    background: var(--surface);
+    padding: 26px;
+  }
+  .fc-group h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .fc-group ul { list-style: none; }
+  .fc-group ul li {
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 6px 0;
+    display: flex;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    line-height: 1.5;
+  }
+  .fc-group ul li span.check {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* NAV */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 60px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .nav-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 3px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+  }
+  footer .f-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  footer .f-version {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--border);
+    letter-spacing: 3px;
+  }
+
+  @media (max-width: 768px) {
+    .hero, .section { padding: 50px 24px; }
+    .top-nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .two-col { grid-template-columns: 1fr; }
+    .severity-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 30px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top-nav">
+  <div class="nav-brand">QA PLAYBOOK</div>
+  <ul class="nav-links">
+    <li><a href="#why">Why QA</a></li>
+    <li><a href="#channels">Channels</a></li>
+    <li><a href="#checklist">Checklist</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#makegood">Make Good</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-tag">Performance Media QA Process — Digital Marketing</div>
+  <h1>QUALITY<br><span>ASSURANCE</span><br>PLAYBOOK</h1>
+  <p class="hero-sub">A comprehensive guide to QA processes across Social, Search & Programmatic channels — before any campaign goes live for a major brand.</p>
+  <div class="hero-meta">
+    <div class="hero-stat"><span class="num">3</span><span class="label">Channel Types</span></div>
+    <div class="hero-stat"><span class="num">12+</span><span class="label">Platforms Covered</span></div>
+    <div class="hero-stat"><span class="num">P1–P4</span><span class="label">Severity Tiers</span></div>
+    <div class="hero-stat"><span class="num">6</span><span class="label">Teams Involved</span></div>
+  </div>
+</header>
+
+<!-- WHY QA -->
+<section class="section" id="why">
+  <div class="section-label">01 — Foundation</div>
+  <div class="section-title">WHY QA MATTERS FOR <span class="accent">BIG BRANDS</span></div>
+
+  <div class="brand-banner">
+    <h3>The Cost of Skipping QA</h3>
+    <p>For enterprise brands spending $1M–$50M+ annually on paid media, a single misconfigured campaign can waste hundreds of thousands in misdirected spend within hours of launch. Beyond budget, brand safety violations, wrong landing pages, or pixel misfires can cause reputational damage that takes months to recover from. QA is not optional — it is insurance.</p>
+  </div>
+
+  <div class="importance-grid">
+    <div class="imp-card">
+      <div class="icon">💸</div>
+      <h3>Budget Protection</h3>
+      <p>Wrong bid caps, uncapped budgets, or incorrect flight dates can drain entire monthly budgets in hours. QA catches spend errors before they become financial incidents.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">🔗</div>
+      <h3>Tracking Integrity</h3>
+      <p>Broken pixels, missing UTM parameters, or incorrect conversion events corrupt analytics and attribution models — making optimization impossible and reporting inaccurate.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">🛡️</div>
+      <h3>Brand Safety</h3>
+      <p>Wrong audiences, unapproved creatives, or placement exclusion failures can land brand ads next to controversial content — a PR crisis waiting to happen.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">🎯</div>
+      <h3>Audience Accuracy</h3>
+      <p>Targeting wrong demographics, geographies, or interest segments means the right message reaches entirely the wrong people — tanking performance and wasting creative investment.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">📋</div>
+      <h3>Regulatory Compliance</h3>
+      <p>Finance, pharma, and CPG brands face strict ad policy regulations. Non-compliant creatives or disclosures can result in platform bans, fines, or legal liability.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">📊</div>
+      <h3>Reporting Accuracy</h3>
+      <p>Flawed campaign structure means siloed data, inaccurate attribution, and reports that mislead leadership — damaging trust and strategic decision-making.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">🔄</div>
+      <h3>Creative Governance</h3>
+      <p>Unapproved assets, wrong taglines, outdated offers, or legal disclaimer errors can surface in live ads — violating client contracts and brand guidelines.</p>
+    </div>
+    <div class="imp-card">
+      <div class="icon">🏁</div>
+      <h3>Launch Confidence</h3>
+      <p>A structured QA process gives clients, account leads, and brand managers confidence that every element has been reviewed, signed off, and is ready to perform from day one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SEVERITY LEVELS -->
+<section class="section">
+  <div class="section-label">02 — Classification</div>
+  <div class="section-title">BUG SEVERITY <span class="accent-red">TIERS</span></div>
+  <p style="color:var(--muted); font-size:14px; max-width:700px; margin-bottom:10px;">All QA issues are triaged by severity before launch sign-off. P1 issues are hard blockers; campaign cannot go live.</p>
+  <div class="severity-grid">
+    <div class="sev-card sev-p1">
+      <div class="sev-label">P1</div>
+      <div class="sev-name">Critical — Blocker</div>
+      <p>Campaign must not go live. Examples: broken tracking, wrong landing page, budget uncapped, disapproved creatives, wrong conversion event, GDPR/consent failure, brand safety off.</p>
+    </div>
+    <div class="sev-card sev-p2">
+      <div class="sev-label">P2</div>
+      <div class="sev-name">High — Fix Before Live</div>
+      <p>Major targeting or bid strategy errors, missing UTMs, wrong audience size, incorrect ad schedule, geo exclusions missing, frequency caps absent, wrong objective.</p>
+    </div>
+    <div class="sev-card sev-p3">
+      <div class="sev-label">P3</div>
+      <div class="sev-name">Medium — Fix ASAP</div>
+      <p>Suboptimal naming convention, minor copy errors not in legal copy, missing bid modifiers, imperfect audience layering, placement mix not ideal, creative asset specs borderline.</p>
+    </div>
+    <div class="sev-card sev-p4">
+      <div class="sev-label">P4</div>
+      <div class="sev-name">Low — Note & Monitor</div>
+      <p>Cosmetic inconsistencies, labelling issues, non-critical optimisation opportunities noted for post-launch review. Does not block launch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHANNEL QA -->
+<section class="section" id="channels">
+  <div class="section-label">03 — Channel-Specific QA</div>
+  <div class="section-title">QA ACROSS ALL <span class="accent-cyan">CHANNELS</span></div>
+
+  <div class="channel-tabs">
+    <button class="tab-btn social active" onclick="showTab('social', this, 'social')">📱 Social Channels</button>
+    <button class="tab-btn search" onclick="showTab('search', this, 'search')">🔍 Search Channels</button>
+    <button class="tab-btn prog" onclick="showTab('prog', this, 'prog')">📡 Programmatic</button>
+  </div>
+
+  <!-- SOCIAL TAB -->
+  <div id="tab-social" class="tab-panel active">
+    <div class="platform-grid">
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo meta">f</div>
+          <div><div class="platform-name">Meta Ads</div><div class="platform-type">Facebook & Instagram</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Pixel & CAPI:</strong> Confirm Meta Pixel fires on all key pages (view, add-to-cart, purchase). Validate Conversions API is active and deduplication is configured.</div></li>
+          <li><div><strong>Campaign Objective:</strong> Verify objective matches KPI — Sales, Leads, Awareness, Traffic. Wrong objective = wrong bidding algorithm.</div></li>
+          <li><div><strong>Audience QA:</strong> Check custom audience sizes (minimum 1,000), Lookalike % selected correctly, exclusion lists applied (existing customers, converters).</div></li>
+          <li><div><strong>Ad Set Budget:</strong> Confirm daily/lifetime budget, flight dates, bid strategy (Cost Cap, Bid Cap, Lowest Cost). Check CBO vs ABO logic.</div></li>
+          <li><div><strong>Creative:</strong> Verify all assets — video specs (4:5, 9:16, 1:1 ratios), image overlay text <20%, copy character limits, CTA selected.</div></li>
+          <li><div><strong>Placement:</strong> Feed, Reels, Stories, Audience Network — confirm placement mix per brief. Exclude irrelevant placements for brand safety.</div></li>
+          <li><div><strong>URL & UTMs:</strong> Landing page loads correctly, UTM parameters present and consistent. No redirect loops.</div></li>
+          <li><div><strong>Geo & Demo:</strong> Country, region targeting correct. Age, gender exclusions applied. Language targeting set if multilingual.</div></li>
+          <li><div><strong>Ad Account:</strong> Correct ad account ID and business manager. Payment method verified. Spending limit set.</div></li>
+          <li><div><strong>Naming Convention:</strong> Campaign / Ad Set / Ad names follow agreed taxonomy for reporting.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo pinterest" style="color:#fff;">P</div>
+          <div><div class="platform-name">Pinterest Ads</div><div class="platform-type">Promoted Pins & Shopping</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Pinterest Tag:</strong> Verify base tag fires. Confirm event codes for PageVisit, AddToCart, Checkout with correct event IDs.</div></li>
+          <li><div><strong>Campaign Objective:</strong> Brand Awareness, Video Views, Traffic, Conversions, Catalog Sales — mapped correctly to KPI.</div></li>
+          <li><div><strong>Audience Targeting:</strong> Actalike audiences validated, interest and keyword targeting reviewed, customer list upload confirmed.</div></li>
+          <li><div><strong>Creative Specs:</strong> Static pins (1000×1500px ideal), video pins (max 15s–60s), carousel (2–5 images). Title/description character limits.</div></li>
+          <li><div><strong>Shopping Catalog:</strong> Product feed connected, no disapprovals, correct product group selected.</div></li>
+          <li><div><strong>Budget & Bidding:</strong> Automatic or custom bid, daily budget, campaign-level spend limits verified.</div></li>
+          <li><div><strong>Landing Pages:</strong> Each pin links to correct URL. Mobile landing page experience verified. UTMs appended.</div></li>
+          <li><div><strong>Geo & Language:</strong> Country/region targeting correct. Language match verified with creative language.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo youtube" style="color:#fff;">▶</div>
+          <div><div class="platform-name">YouTube Ads</div><div class="platform-type">via Google Ads</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Linked Accounts:</strong> YouTube channel linked to Google Ads. Brand Safety settings enabled. Sensitive content categories excluded.</div></li>
+          <li><div><strong>Ad Format:</strong> In-stream skippable, non-skippable (15s), bumper (6s), Discovery, Shorts — verify correct format per brief.</div></li>
+          <li><div><strong>Video Asset:</strong> Correct video selected per ad. Check video quality, length compliance, and that companion banner is present.</div></li>
+          <li><div><strong>Audience:</strong> Custom Intent, In-Market, Affinity, Customer Match, Similar Audiences — sizes and logic verified.</div></li>
+          <li><div><strong>Content Exclusions:</strong> Embedded YouTube content, live streams, games — exclusions per brand safety brief applied.</div></li>
+          <li><div><strong>Bidding:</strong> CPV, Target CPM, Target CPA — correct bid strategy for objective. Brand Lift measurement set up if required.</div></li>
+          <li><div><strong>Frequency Caps:</strong> Impression frequency cap set per campaign brief. Critical for awareness campaigns.</div></li>
+          <li><div><strong>Tracking:</strong> Google Ads conversion tag or GA4 linked. Video engagement events firing correctly.</div></li>
+          <li><div><strong>CTA & Landing Page:</strong> Final URL leads to correct page. UTMs correctly parameterised. Headline/CTA copy verified.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo linkedin" style="color:#fff;">in</div>
+          <div><div class="platform-name">LinkedIn Ads</div><div class="platform-type">B2B Performance</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Insight Tag:</strong> LinkedIn Insight Tag firing on all pages. Conversion tracking events configured for lead forms, thank-you pages.</div></li>
+          <li><div><strong>Objective:</strong> Brand Awareness, Website Visits, Engagement, Video Views, Lead Gen, Website Conversions, Job Applicants — matched to brief.</div></li>
+          <li><div><strong>Audience Targeting:</strong> Job title, seniority, industry, company size, function — all verified. Matched Audiences (contact lists, website retargeting) configured.</div></li>
+          <li><div><strong>Exclusions:</strong> Existing customers excluded via matched audiences. Competitor employees excluded if applicable.</div></li>
+          <li><div><strong>Lead Gen Forms:</strong> Fields correct (name, email, company, title). Thank-you message and CTA link verified. CRM integration or download confirmed.</div></li>
+          <li><div><strong>Ad Format:</strong> Single Image, Carousel, Video, Message Ad, Conversation Ad, Dynamic Ad — format matches brief.</div></li>
+          <li><div><strong>Creative Specs:</strong> Image (1200×627px), video (landscape/square), character limits for intro text, headline, CTA.</div></li>
+          <li><div><strong>Bid & Budget:</strong> Manual CPC/CPM vs Automated — correct bid type. Daily budget and total campaign budget set. Bid amount validated against target CPL.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo tiktok" style="color:#fff; font-size:14px;">TT</div>
+          <div><div class="platform-name">TikTok Ads</div><div class="platform-type">Short-Form Video</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>TikTok Pixel:</strong> Web Events API and pixel both firing. Purchase, Lead, CompleteRegistration events validated.</div></li>
+          <li><div><strong>Objective:</strong> Reach, Traffic, App Install, Video Views, Lead Generation, Conversions, Catalog Sales — correct selection.</div></li>
+          <li><div><strong>Audience:</strong> Custom audiences (website traffic, CRM), Lookalike audiences (1–20%), interest and behaviour targeting verified.</div></li>
+          <li><div><strong>Creative:</strong> Vertical video (9:16), 1080×1920px, 15–60s length, first 3 seconds checked for hook strength. Sound-on creative confirmed.</div></li>
+          <li><div><strong>Brand Safety:</strong> Inventory filter set (Standard or Limited), category exclusions applied. Brand safety compliance confirmed.</div></li>
+          <li><div><strong>Bidding:</strong> Bid cap, cost cap, or lowest cost — correct for objective and budget pacing.</div></li>
+          <li><div><strong>Ad Labels & Disclosures:</strong> Branded content disclosures applied where required (influencer/UGC ads).</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo snapchat">👻</div>
+          <div><div class="platform-name">Snapchat Ads</div><div class="platform-type">Story & AR Ads</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Snap Pixel:</strong> Confirm pixel installed, events (PAGE_VIEW, PURCHASE, SIGN_UP) firing. Advanced Conversions API active.</div></li>
+          <li><div><strong>Objective:</strong> Awareness, App Installs, Traffic, Engagement, Leads, Conversions — matched to campaign goal.</div></li>
+          <li><div><strong>Ad Format:</strong> Single Image/Video, Story Ad, Collection Ad, AR Lens, Filters — format per brief.</div></li>
+          <li><div><strong>Creative Specs:</strong> 9:16 vertical (1080×1920px), max 3 headlines (34 chars each), safe zones (top 10%, bottom 20% avoid key content).</div></li>
+          <li><div><strong>Audience:</strong> Custom audience sizes, Lookalike audiences, Snap Lifestyle Categories, age 18+ verified if required.</div></li>
+          <li><div><strong>Swipe-Up URL:</strong> Correct destination URL, loads fast on mobile, UTMs present.</div></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SEARCH TAB -->
+  <div id="tab-search" class="tab-panel">
+    <div class="platform-grid">
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo google" style="color:#fff; font-size:13px; font-weight:900;">G</div>
+          <div><div class="platform-name">Google Ads</div><div class="platform-type">Search, PMax, Display</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Conversion Tracking:</strong> Google tag fires on all conversion pages. GA4 linked. Import conversions verified — no duplicates, correct conversion window.</div></li>
+          <li><div><strong>Campaign Type:</strong> Search, PMax, Shopping, Display, Discovery — correct type for objective. Bidding strategy (Target CPA, ROAS, Max Clicks) matches brief.</div></li>
+          <li><div><strong>Keyword QA:</strong> Match types reviewed (Broad, Phrase, Exact). Negative keywords list applied (campaign and ad group level). Search terms report logic checked.</div></li>
+          <li><div><strong>RSA (Responsive Search Ads):</strong> 15 headlines / 4 descriptions submitted. At least 1 headline pinned at position 1 (brand/product). Ad strength: Excellent or Good. No redundant headlines.</div></li>
+          <li><div><strong>Ad Extensions (Assets):</strong> Sitelinks (4+), Callouts, Structured Snippets, Call Extension, Location, Price, Promotion — all active and correct.</div></li>
+          <li><div><strong>Final URLs & Tracking:</strong> Each ad group links to correct landing page. Tracking templates with UTMs applied at account/campaign level. No 404s.</div></li>
+          <li><div><strong>Geo Targeting:</strong> Location targeting method (Presence vs Presence and Interest) set correctly. Location exclusions applied if needed.</div></li>
+          <li><div><strong>Ad Schedule:</strong> Day-parting configured per brief. Bid modifiers applied by hour/day if relevant.</div></li>
+          <li><div><strong>Device Bid Modifiers:</strong> Mobile, tablet, desktop modifiers reviewed. Mobile landing page verified.</div></li>
+          <li><div><strong>Performance Max:</strong> Asset groups reviewed — all creative formats (images, logos, headlines, descriptions, videos) provided. Audience signals configured. URL expansion settings verified.</div></li>
+          <li><div><strong>Smart Bidding:</strong> Target CPA/ROAS values set based on historical data or approved targets. Seasonality adjustments applied for launches/events.</div></li>
+          <li><div><strong>Account-Level Settings:</strong> Correct billing account, campaign budget, start/end dates. Rotation set to Optimise. Serving status active.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo microsoft" style="color:#fff; font-size:14px; font-weight:900;">M</div>
+          <div><div class="platform-name">Microsoft Ads</div><div class="platform-type">Bing Search & Audience</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>UET Tag:</strong> Universal Event Tracking tag fires on site. Conversion goals (Revenue, Lead, Page Visit) configured. Goal values set correctly.</div></li>
+          <li><div><strong>Import from Google:</strong> If imported from Google Ads — verify all settings post-import. Final URLs, bid strategies, and ad extensions often require re-verification after import.</div></li>
+          <li><div><strong>RSA & RESA:</strong> Responsive Search Ads reviewed. Headlines and descriptions confirmed — check that Microsoft-specific character limits apply.</div></li>
+          <li><div><strong>Audience Network:</strong> If using Audience campaigns — LinkedIn Profile Targeting applied correctly (job title, industry, company size). Verify placement exclusions.</div></li>
+          <li><div><strong>Extensions:</strong> Sitelinks, Callouts, Structured Snippets, Call, Location — all active and populated. Review extension scheduling.</div></li>
+          <li><div><strong>Keyword & Negative:</strong> Negative keyword lists applied. Shared negative lists reviewed. Match types validated.</div></li>
+          <li><div><strong>Bid Strategy:</strong> Target CPA, ROAS, or Enhanced CPC — verified per campaign. Bid caps set if required.</div></li>
+          <li><div><strong>Geo & Demo:</strong> Location targeting, age, gender, device — reviewed. In-market audiences from Microsoft applied if relevant.</div></li>
+          <li><div><strong>Dynamic Search Ads:</strong> If running DSA — page feed or website crawl source verified. Auto-targets reviewed. Negative DSA targets applied.</div></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PROGRAMMATIC TAB -->
+  <div id="tab-prog" class="tab-panel">
+    <div class="platform-grid">
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo dv360" style="color:#fff; font-size:12px; font-weight:900;">DV</div>
+          <div><div class="platform-name">Display & Video 360</div><div class="platform-type">Google Programmatic DSP</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Floodlight Tags:</strong> All Floodlight activity tags verified firing on conversion pages. SA360 / CM360 link confirmed. View-through and click-through windows reviewed.</div></li>
+          <li><div><strong>Campaign Manager 360:</strong> Trafficking structure reviewed — advertiser, campaign, placement, ad, creative hierarchy. Creative assignments verified per insertion order.</div></li>
+          <li><div><strong>Insertion Order & Line Items:</strong> Budget, pacing (ASAP vs Even), start/end dates, frequency caps, bid strategy — all reviewed per IO brief.</div></li>
+          <li><div><strong>Targeting:</strong> Audience lists (1st party, 3rd party, Google Audiences), brand safety (TrueView/Integral Brand Safety), viewability targeting, geo, device, environment (web/app/CTV) verified.</div></li>
+          <li><div><strong>Brand Safety & Adjacency:</strong> Category exclusions applied (Violence, Adult Content, Drugs etc). Digital Content Labels verified. Sensitive category exclusions per brand guidelines.</div></li>
+          <li><div><strong>Inventory:</strong> Private marketplace (PMP) deals activated and delivering. Open auction floor prices set. Publisher exclusions applied.</div></li>
+          <li><div><strong>Creative Specs:</strong> HTML5, display sizes (300×250, 728×90, 160×600, 320×50, 300×600 etc), video (VPAID/VAST), CTV creative verified. Third-party served or hosted.</div></li>
+          <li><div><strong>Reporting & Attribution:</strong> Custom reports set up in DV360 / Looker Studio. Attribution model (Data-Driven, Last Click) confirmed with client.</div></li>
+          <li><div><strong>Deal IDs:</strong> If using PMPs — Deal IDs imported, confirmed active with SSP partners, floor prices correct.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo ttd" style="color:#ccc; font-size:12px; font-weight:900;">TTD</div>
+          <div><div class="platform-name">The Trade Desk</div><div class="platform-type">Independent DSP</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Pixel & Tracking:</strong> TTD Universal Pixel fires on key pages. Conversion events configured. Third-party verification tags (IAS/DV) confirmed trafficking.</div></li>
+          <li><div><strong>Campaign Structure:</strong> Advertiser → Campaign → Ad Group → Ads hierarchy reviewed. Naming taxonomy validated.</div></li>
+          <li><div><strong>Budgeting & Pacing:</strong> Campaign-level and ad group-level budgets set. Pacing type (Even, Frontload, ASAP) per brief. Bid floors and maximums reviewed.</div></li>
+          <li><div><strong>Audience Segments:</strong> First-party CRM data onboarded (UID2 or LiveRamp), third-party data segments verified, exclusion lists applied. Kokai AI audiences reviewed if active.</div></li>
+          <li><div><strong>Inventory & Supply:</strong> Private marketplace deals active, OpenPath direct inventory configured, curated marketplaces reviewed. App, web, CTV supply split per media plan.</div></li>
+          <li><div><strong>Brand Safety:</strong> IAS/DoubleVerify pre-bid segments applied. Category block lists active. Sensitive category settings reviewed per brand safety brief.</div></li>
+          <li><div><strong>Creatives:</strong> All ad sizes trafficked, third-party click trackers validated. Video VAST/VPAID tags tested. CTV and audio creative specs reviewed.</div></li>
+          <li><div><strong>Frequency & Recency:</strong> Frequency caps set per ad group. Recency targeting applied if retargeting.</div></li>
+          <li><div><strong>Reporting:</strong> Scheduled reports configured. Custom dimensions mapped. KPI-based optimization goal set in Kokai if using AI bidding.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo xandr" style="color:#fff; font-size:12px; font-weight:900;">XA</div>
+          <div><div class="platform-name">Xandr (Microsoft DSP)</div><div class="platform-type">Programmatic Display & Video</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Pixel & Conversions:</strong> Segment pixels placed, conversion pixels activated. Cross-device mapping verified.</div></li>
+          <li><div><strong>Line Item Setup:</strong> Revenue type (CPM/CPC/CPA/CPV), budget, flight dates, priority, and targeting layer reviewed per brief.</div></li>
+          <li><div><strong>Targeting:</strong> Segment targeting, geo, content category, viewability threshold — all reviewed. Domain lists and app lists applied.</div></li>
+          <li><div><strong>Creative Trafficking:</strong> All creatives assigned to correct line items. Landing page click tracking active. Click URL tested.</div></li>
+          <li><div><strong>Brand Safety:</strong> Xandr Peer39 contextual segments or IAS integration active. Sensitive category exclusions applied.</div></li>
+          <li><div><strong>Deals:</strong> PMP deal IDs configured and bid eligibility confirmed. Supply source quality reviewed.</div></li>
+        </ul>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header">
+          <div class="platform-logo amazon" style="color:#000; font-size:12px; font-weight:900;">AMZ</div>
+          <div><div class="platform-name">Amazon DSP</div><div class="platform-type">Retail Media Programmatic</div></div>
+        </div>
+        <ul class="qa-list">
+          <li><div><strong>Attribution:</strong> Amazon Attribution tags active. Sponsored vs DSP attribution windows reviewed. Product detail page links verified.</div></li>
+          <li><div><strong>Audience:</strong> Amazon in-market audiences, lifestyle, retargeting (product viewers, purchasers) — segments verified with recency windows.</div></li>
+          <li><div><strong>Creative:</strong> Display creative (IAB standard sizes), video (OLV and OTT), custom creative reviewed for Amazon brand guidelines compliance.</div></li>
+          <li><div><strong>Inventory:</strong> Amazon-owned and operated vs third-party supply mix confirmed. Streaming TV (Fire TV) vs desktop/mobile split verified.</div></li>
+          <li><div><strong>Product Targeting:</strong> ASIN targeting correct. Category targeting reviewed. Competitor ASIN conquest strategy verified if applicable.</div></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RSA & AD FORMATS QA -->
+<section class="section" id="checklist">
+  <div class="section-label">04 — Creative QA</div>
+  <div class="section-title">RSA, CREATIVES & <span class="accent">AD FORMAT</span> QA</div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3 style="color:var(--green);">RSA QA</h3>
+      <div class="panel-sub">Responsive Search Ads — Google & Microsoft</div>
+      <ul class="qa-list">
+        <li><div><strong>Headline Count:</strong> Exactly 15 unique headlines provided. No duplicate or near-duplicate headlines.</div></li>
+        <li><div><strong>Description Count:</strong> 4 descriptions provided. Each description a complete, standalone message.</div></li>
+        <li><div><strong>Character Limits:</strong> Headlines ≤30 characters. Descriptions ≤90 characters. No truncation at standard preview sizes.</div></li>
+        <li><div><strong>Pinning Logic:</strong> Brand/product name pinned to Headline Position 1. Legal disclaimer or offer pinned to Description 1 if required by compliance.</div></li>
+        <li><div><strong>Keyword Insertion:</strong> Dynamic keyword insertion {keyword:default} syntax verified. Default text meaningful and grammatically correct.</div></li>
+        <li><div><strong>Ad Strength:</strong> Target "Good" or "Excellent". If "Poor" — review headline variety and relevance.</div></li>
+        <li><div><strong>No Repetition:</strong> Avoid repeating the same word/phrase across multiple headlines — Google penalises redundancy in serving.</div></li>
+        <li><div><strong>Legal Compliance:</strong> No superlatives ("best", "#1") unless substantiated. Pricing accurate if included. Promotion end dates correct.</div></li>
+        <li><div><strong>Final URL Match:</strong> Ad message must match landing page content — relevance score and Quality Score depend on this.</div></li>
+        <li><div><strong>Display Path:</strong> Path 1 and Path 2 fields populated. Max 15 chars each. Descriptive, readable URL path.</div></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3 style="color:var(--blue);">Social Creative QA</h3>
+      <div class="panel-sub">Meta, TikTok, LinkedIn, Pinterest, YouTube</div>
+      <ul class="qa-list">
+        <li><div><strong>Asset Approval:</strong> All creative assets (images, videos, copy) have been approved by brand/creative/legal team before trafficking.</div></li>
+        <li><div><strong>Video Specs:</strong> Resolution, aspect ratio, file size, codec, and duration verified per platform spec sheet. Thumbnail approved.</div></li>
+        <li><div><strong>Image Specs:</strong> Correct pixel dimensions, file size under limit, no text overlay >20% (Meta), correct format (JPG/PNG/GIF).</div></li>
+        <li><div><strong>Primary Text:</strong> Copy matches approved copy deck. Character counts within recommended limits. Emojis approved if present.</div></li>
+        <li><div><strong>Headline & Description:</strong> Match ad copy brief. No truncation on mobile preview. CTA present and correct.</div></li>
+        <li><div><strong>Disclosures & Disclaimers:</strong> Legal, financial, pharma, or promotional disclaimers present in ad copy or landing page as required.</div></li>
+        <li><div><strong>Platform Policy Check:</strong> Ads reviewed against Meta, LinkedIn, TikTok, Pinterest ad policies. No prohibited claims or imagery.</div></li>
+        <li><div><strong>Brand Safety:</strong> Creative reviewed against brand style guide. Fonts, colours, logos correct. No off-brand imagery or tone.</div></li>
+        <li><div><strong>Ad Preview:</strong> Preview viewed in all relevant placements (Feed, Stories, Reels, etc). Mobile and desktop previews checked.</div></li>
+        <li><div><strong>A/B Test Logic:</strong> If split testing — only one variable changed per test. Test hypothesis documented. Confidence level threshold agreed.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:2px;">
+    <div class="panel">
+      <h3 style="color:var(--gold);">Universal Tracking & URL QA</h3>
+      <div class="panel-sub">Applies to ALL Platforms</div>
+      <div style="overflow-x:auto;">
+        <table class="checklist">
+          <thead>
+            <tr>
+              <th>Check Item</th>
+              <th>What to Verify</th>
+              <th>Severity if Broken</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Landing Page Live</td><td>URL returns 200 status, loads correctly on mobile and desktop. No redirect to homepage.</td><td><span class="badge badge-crit">P1 Critical</span></td></tr>
+            <tr><td>UTM Parameters</td><td>utm_source, utm_medium, utm_campaign, utm_content, utm_term — all present, consistent, and match naming convention.</td><td><span class="badge badge-crit">P1 Critical</span></td></tr>
+            <tr><td>Conversion Pixel</td><td>Pixel fires on thank-you / confirmation page only. Not double-firing on load. Correct event type.</td><td><span class="badge badge-crit">P1 Critical</span></td></tr>
+            <tr><td>GA4 / Analytics</td><td>Sessions, source/medium, conversion events landing in GA4 correctly. Not blended with direct traffic.</td><td><span class="badge badge-high">P2 High</span></td></tr>
+            <tr><td>Third-Party Tracking</td><td>Impression trackers, click trackers, viewability tags (IAS/DV/MOAT) — all firing and not erroring.</td><td><span class="badge badge-high">P2 High</span></td></tr>
+            <tr><td>Page Speed</td><td>Landing page loads within 3s on mobile (LCP). High bounce rate risk if slow. Check via PageSpeed Insights.</td><td><span class="badge badge-high">P2 High</span></td></tr>
+            <tr><td>GDPR / Consent</td><td>Cookie consent banner present. Pixels only fire after consent where required (EU/UK). IAB TCF v2.2 compliance.</td><td><span class="badge badge-crit">P1 Critical</span></td></tr>
+            <tr><td>Dynamic Values</td><td>If using dynamic value passing (revenue, order ID) — parameters firing with correct values in test.</td><td><span class="badge badge-high">P2 High</span></td></tr>
+            <tr><td>App Deep Links</td><td>For app campaigns — deep links open correct in-app page. Deferred deep linking for new installs verified.</td><td><span class="badge badge-crit">P1 Critical</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section class="section" id="tools">
+  <div class="section-label">05 — Tooling</div>
+  <div class="section-title">QA TOOLS & <span class="accent-purple">TECHNIQUES</span></div>
+
+  <div class="tools-grid">
+    <div class="tool-card native">
+      <div class="tool-type">Native Platform Tool</div>
+      <h4>Meta Ads Manager Preview</h4>
+      <p>Use the Ad Preview & Diagnostics tool within Meta Ads Manager to preview every ad across all placements before launch. Check both mobile and desktop renders.</p>
+    </div>
+    <div class="tool-card native">
+      <div class="tool-type">Native Platform Tool</div>
+      <h4>Google Ads Preview Tool</h4>
+      <p>Ad Preview and Diagnosis tool shows how ads appear on Google Search without triggering impressions. Verify RSA headline/description combinations and extensions.</p>
+    </div>
+    <div class="tool-card native">
+      <div class="tool-type">Pixel Verification</div>
+      <h4>Meta Pixel Helper</h4>
+      <p>Chrome extension that verifies Meta Pixel is firing, shows all events, and flags errors. Essential first step in any Meta campaign QA.</p>
+    </div>
+    <div class="tool-card native">
+      <div class="tool-type">Pixel Verification</div>
+      <h4>Google Tag Assistant</h4>
+      <p>Validates Google tags (GA4, Google Ads conversion, Floodlight). Shows firing status, errors, and event data in real time.</p>
+    </div>
+    <div class="tool-card third">
+      <div class="tool-type">Third-Party QA</div>
+      <h4>Integral Ad Science (IAS)</h4>
+      <p>Pre-bid and post-bid brand safety verification. Viewability measurement. Invalid traffic (IVT) detection across programmatic and social.</p>
+    </div>
+    <div class="tool-card third">
+      <div class="tool-type">Third-Party QA</div>
+      <h4>DoubleVerify (DV)</h4>
+      <p>Brand safety, fraud, and viewability verification. Used as third-party ad verification layer across DV360, TTD, and social channels.</p>
+    </div>
+    <div class="tool-card third">
+      <div class="tool-type">URL & UTM QA</div>
+      <h4>UTM Builder / Campaign URL Builder</h4>
+      <p>Google's Campaign URL Builder or internal UTM templates to standardise and verify tracking parameters across all channels before trafficking.</p>
+    </div>
+    <div class="tool-card third">
+      <div class="tool-type">URL Testing</div>
+      <h4>Screaming Frog / Sitebulb</h4>
+      <p>Bulk URL validation — checks all landing page URLs for 404 errors, redirects, and page speed issues before campaign launch.</p>
+    </div>
+    <div class="tool-card internal">
+      <div class="tool-type">Reporting & Monitoring</div>
+      <h4>Looker Studio / Google Data Studio</h4>
+      <p>Pre-launch: verify data connections and report schemas. Post-launch: real-time dashboards for immediate delivery and performance monitoring.</p>
+    </div>
+    <div class="tool-card internal">
+      <div class="tool-type">QA Documentation</div>
+      <h4>QA Checklist (Google Sheets)</h4>
+      <p>Standardised QA checklist document shared across paid, ad ops, and analytics teams. Sign-off fields for each reviewer. Linked to campaign brief.</p>
+    </div>
+    <div class="tool-card internal">
+      <div class="tool-type">Trafficking & Ad Ops</div>
+      <h4>Campaign Manager 360 (CM360)</h4>
+      <p>Ad server for programmatic trafficking. Used to verify all creative assignments, click trackers, impression trackers, and Floodlight configurations.</p>
+    </div>
+    <div class="tool-card creative">
+      <div class="tool-type">Creative QA</div>
+      <h4>Celtra / Flashtalking</h4>
+      <p>Third-party ad serving platforms — used to QA rich media, dynamic creative, and personalised ad formats before trafficking into DSPs.</p>
+    </div>
+    <div class="tool-card creative">
+      <div class="tool-type">Page Speed</div>
+      <h4>Google PageSpeed Insights</h4>
+      <p>Validates landing page Core Web Vitals (LCP, FID, CLS) on mobile and desktop. Slow pages directly impact Quality Score and conversion rate.</p>
+    </div>
+    <div class="tool-card third">
+      <div class="tool-type">Ad Trafficking</div>
+      <h4>Sizmek / Amazon Ad Server</h4>
+      <p>For Amazon DSP campaigns — verifies creative specs, click trackers, and impression tags are correctly set up before campaign activation.</p>
+    </div>
+    <div class="tool-card native">
+      <div class="tool-type">LinkedIn Verification</div>
+      <h4>LinkedIn Insight Tag Helper</h4>
+      <p>Chrome extension verifying LinkedIn Insight Tag fires correctly, and conversion events are tracking as configured.</p>
+    </div>
+    <div class="tool-card internal">
+      <div class="tool-type">Internal Workflow</div>
+      <h4>Jira / Asana / Workfront</h4>
+      <p>QA issues logged as tickets with severity labels. Assigned to responsible team member. Sign-off workflow tracked to ensure nothing goes live without approval.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QA PROCESS TIMELINE -->
+<section class="section">
+  <div class="section-label">06 — Workflow</div>
+  <div class="section-title">QA PROCESS <span class="accent-green">TIMELINE</span></div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="t-step">Step 01</div>
+      <h4>Media Plan & Brief Review</h4>
+      <p>QA starts before trafficking. The media plan, creative brief, and tracking specification are reviewed by the QA lead and account manager against the approved campaign brief. Any discrepancies flagged before trafficking begins.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 02</div>
+      <h4>Naming Convention Sign-Off</h4>
+      <p>Campaign, ad set, and ad naming taxonomy reviewed and approved. Consistent naming enables accurate reporting. Taxonomy document distributed to all team members before trafficking.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 03</div>
+      <h4>Tracking Setup Verification</h4>
+      <p>Pixel, tags, and conversion events verified in staging/test environment before any campaign is built. UTM parameters standardised. Consent mode verified for EU/UK traffic.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 04</div>
+      <h4>Campaign Build QA (Self-Review)</h4>
+      <p>Campaign manager who built the campaign completes a self-review using the platform-specific QA checklist. All P1 and P2 items must be cleared before passing to peer review.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 05</div>
+      <h4>Peer QA Review</h4>
+      <p>A second paid media specialist (not the original builder) reviews the campaign independently. This is the most critical catch step — fresh eyes find errors the builder misses. All issues logged in QA tracker with severity rating.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 06</div>
+      <h4>Creative & Legal QA</h4>
+      <p>Creative team verifies all assets match approved versions. Legal/compliance reviews copy for regulatory compliance (disclaimers, offers, claims). Brand manager provides final creative sign-off.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 07</div>
+      <h4>Analytics & Tracking Final Check</h4>
+      <p>Analytics/data team verifies all tracking is flowing correctly end-to-end. UTMs appearing in GA4, conversion events triggering, no duplicate counting. Reporting dashboards validated.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 08</div>
+      <h4>Account Lead / Client Sign-Off</h4>
+      <p>Account lead or planning director reviews the completed QA checklist and campaign summary. Client approval obtained where required per contract. Final launch authorisation given.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 09</div>
+      <h4>Controlled Launch & Monitoring</h4>
+      <p>Campaign launched in controlled state (paused or limited budget initially). Delivery, tracking, and creative rendering verified live. Full activation once first-hour check is clean. 24-hour monitoring period initiated.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="t-step">Step 10</div>
+      <h4>Post-Launch QA Audit (48–72 hrs)</h4>
+      <p>Full audit of live campaign performance: delivery pacing, audience overlap, frequency caps, conversion attribution, landing page performance. Any issues resolved immediately. QA report documented for client records.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="section" id="team">
+  <div class="section-label">07 — People</div>
+  <div class="section-title">TEAM INVOLVED IN <span class="accent-blue">QA</span></div>
+
+  <div class="team-grid">
+    <div class="team-card" data-num="01">
+      <div class="team-role">Core Team</div>
+      <h3>Campaign Manager / Paid Media Specialist</h3>
+      <ul>
+        <li>Builds campaign and completes self-review checklist</li>
+        <li>Responsible for platform-level QA (targeting, bids, creatives)</li>
+        <li>Logs and resolves all P1 and P2 issues pre-launch</li>
+        <li>Owns the campaign delivery monitoring post-launch</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="02">
+      <div class="team-role">Core Team</div>
+      <h3>Senior Paid Media / QA Lead</h3>
+      <ul>
+        <li>Conducts independent peer QA review</li>
+        <li>Final authority on all P1 severity decisions</li>
+        <li>Owns QA checklist framework and updates it quarterly</li>
+        <li>Signs off on all campaigns before account lead review</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="03">
+      <div class="team-role">Ad Operations</div>
+      <h3>Ad Ops / Trafficking Team</h3>
+      <ul>
+        <li>Traffics creatives in CM360 / ad server</li>
+        <li>Verifies all click and impression trackers</li>
+        <li>QAs Floodlight / pixel setup for programmatic</li>
+        <li>Manages deal ID activation and inventory setup</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="04">
+      <div class="team-role">Data & Analytics</div>
+      <h3>Analytics / Data Team</h3>
+      <ul>
+        <li>Verifies end-to-end tracking (pixels, GA4, conversions)</li>
+        <li>Validates UTM parameter structure and data integrity</li>
+        <li>Confirms reporting dashboards are pulling correctly</li>
+        <li>Audits attribution model and conversion window settings</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="05">
+      <div class="team-role">Creative & Brand</div>
+      <h3>Creative / Brand Team</h3>
+      <ul>
+        <li>Verifies all live assets match approved creative versions</li>
+        <li>Checks brand guideline compliance (fonts, logos, colours)</li>
+        <li>Reviews ad copy against tone-of-voice guidelines</li>
+        <li>Provides creative sign-off before launch</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="06">
+      <div class="team-role">Compliance</div>
+      <h3>Legal / Compliance</h3>
+      <ul>
+        <li>Reviews copy for claims, superlatives, and T&C compliance</li>
+        <li>Verifies financial, pharma, or regulatory disclosures</li>
+        <li>Confirms GDPR/CCPA consent implementation</li>
+        <li>Signs off for regulated category campaigns</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="07">
+      <div class="team-role">Client Liaison</div>
+      <h3>Account Manager / Planner</h3>
+      <ul>
+        <li>Ensures campaign aligns to media plan and brief</li>
+        <li>Manages client sign-off process</li>
+        <li>Communicates QA status and go/no-go decision</li>
+        <li>Escalation point for blockers requiring client input</li>
+      </ul>
+    </div>
+    <div class="team-card" data-num="08">
+      <div class="team-role">Senior Leadership</div>
+      <h3>Performance / Group Director</h3>
+      <ul>
+        <li>Final launch authority for high-budget or high-risk launches</li>
+        <li>Reviews QA sign-off documentation for major brand clients</li>
+        <li>Accountable for campaign quality standards agency-wide</li>
+        <li>Reviews post-launch QA audit reports</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- MAKE GOOD -->
+<section class="section" id="makegood">
+  <div class="section-label">08 — Make Good</div>
+  <div class="section-title">MAKE GOOD <span class="accent-red">PROCESS</span></div>
+  <p style="color:var(--muted); font-size:14px; max-width:800px; margin-bottom:30px; line-height:1.8;">A Make Good is a formal remedy issued when a campaign fails to deliver as contracted — due to targeting errors, creative trafficking mistakes, under-delivery, platform issues, or QA failures that were not caught pre-launch. For big brands, this is a structured, documented process.</p>
+
+  <div class="makegood-grid">
+    <div class="mg-card">
+      <h4>01 — Issue Identification</h4>
+      <p>The error is identified — either internally via monitoring or flagged by the client. Nature of issue documented: under-delivery, wrong audience, broken tracking, incorrect creative, overspend, wrong placement. Date range of impact recorded.</p>
+    </div>
+    <div class="mg-card">
+      <h4>02 — Root Cause Analysis</h4>
+      <p>Team conducts a full root cause review: what broke, at which stage, and why the QA process did not catch it. Blameless post-mortem documentation. Identifies if it was a build error, trafficking error, platform issue, or brief misinterpretation.</p>
+    </div>
+    <div class="mg-card">
+      <h4>03 — Quantify Impact</h4>
+      <p>Calculate exact lost impressions, clicks, conversions, or wasted spend. Pull platform data, ad server logs, and analytics to determine the full financial and performance impact of the error during affected period.</p>
+    </div>
+    <div class="mg-card">
+      <h4>04 — Client Communication</h4>
+      <p>Account lead proactively informs client before they discover independently. Transparent explanation of what happened, impact, and proposed remedy. Never minimise — over-communication builds trust in recovery situations.</p>
+    </div>
+    <div class="mg-card">
+      <h4>05 — Remedy Proposal</h4>
+      <p>Formal make good proposal presented: options may include added impressions/value, extended flight, additional budget, rate reduction, bonus placements, or a combination. Remedy is proportional to the severity and financial impact of the issue.</p>
+    </div>
+    <div class="mg-card">
+      <h4>06 — Make Good Execution</h4>
+      <p>Agreed remedy executed — additional inventory booked, budget added, or extended campaign launched. Double QA applied to the make good campaign (independent pair review). Delivery of make good monitored daily.</p>
+    </div>
+    <div class="mg-card">
+      <h4>07 — Post-Mortem & Process Fix</h4>
+      <p>QA checklist updated to prevent recurrence of the same issue. New step added to pre-launch review. Team training conducted if knowledge gap identified. Documented in agency knowledge base.</p>
+    </div>
+    <div class="mg-card">
+      <h4>08 — Make Good Report</h4>
+      <p>Final report delivered to client showing: original error impact, remedy delivered, dates, and performance of make good campaign. Formal closure confirmed. Relationship management meeting scheduled.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MASTER CHECKLIST -->
+<section class="section">
+  <div class="section-label">09 — Master Checklist</div>
+  <div class="section-title">PRE-LAUNCH MASTER <span class="accent">SIGN-OFF</span></div>
+  <p style="color:var(--muted); font-size:13px; margin-bottom:20px; font-family:'Space Mono',monospace;">ALL items must be checked before campaign activation. P1 issues = hard stop.</p>
+
+  <div class="final-check">
+    <div class="fc-group">
+      <h4>Campaign Structure</h4>
+      <ul>
+        <li><span class="check"></span>Naming convention verified across all levels</li>
+        <li><span class="check"></span>Flight dates correct (start / end)</li>
+        <li><span class="check"></span>Budget correctly allocated (daily / lifetime)</li>
+        <li><span class="check"></span>Bid strategy matches objective and brief</li>
+        <li><span class="check"></span>Campaign objective correct</li>
+        <li><span class="check"></span>Ad rotation / delivery method set</li>
+        <li><span class="check"></span>Frequency caps configured</li>
+        <li><span class="check"></span>Ad schedule (day-parting) verified</li>
+      </ul>
+    </div>
+    <div class="fc-group">
+      <h4>Targeting & Audiences</h4>
+      <ul>
+        <li><span class="check"></span>Geography targets correct</li>
+        <li><span class="check"></span>Age & gender parameters verified</li>
+        <li><span class="check"></span>Audience segments correct and sized</li>
+        <li><span class="check"></span>Exclusion audiences applied</li>
+        <li><span class="check"></span>Lookalike / similar audiences % correct</li>
+        <li><span class="check"></span>Language targeting set</li>
+        <li><span class="check"></span>Device targeting / bid modifiers set</li>
+        <li><span class="check"></span>Brand safety categories excluded</li>
+      </ul>
+    </div>
+    <div class="fc-group">
+      <h4>Tracking & Pixels</h4>
+      <ul>
+        <li><span class="check"></span>Conversion pixels firing correctly</li>
+        <li><span class="check"></span>No pixel duplication or misfiring</li>
+        <li><span class="check"></span>UTM parameters on all destination URLs</li>
+        <li><span class="check"></span>GA4 / analytics receiving data</li>
+        <li><span class="check"></span>Floodlight / 3P trackers active</li>
+        <li><span class="check"></span>GDPR consent mode configured</li>
+        <li><span class="check"></span>View-through windows set correctly</li>
+        <li><span class="check"></span>App tracking (SKAdNetwork / ATT) verified</li>
+      </ul>
+    </div>
+    <div class="fc-group">
+      <h4>Creative & Ads</h4>
+      <ul>
+        <li><span class="check"></span>All creatives approved by brand / legal</li>
+        <li><span class="check"></span>Creative specs correct per platform</li>
+        <li><span class="check"></span>Ad copy matches approved copy deck</li>
+        <li><span class="check"></span>All ads reviewed in platform preview</li>
+        <li><span class="check"></span>CTAs correct and functioning</li>
+        <li><span class="check"></span>Landing pages live, load correctly</li>
+        <li><span class="check"></span>No disapproved ads in account</li>
+        <li><span class="check"></span>Extensions / assets active and correct</li>
+      </ul>
+    </div>
+    <div class="fc-group">
+      <h4>Reporting & Access</h4>
+      <ul>
+        <li><span class="check"></span>Reporting dashboard connected and live</li>
+        <li><span class="check"></span>Client reporting access configured</li>
+        <li><span class="check"></span>Attribution model confirmed with client</li>
+        <li><span class="check"></span>KPI targets set in reporting tool</li>
+        <li><span class="check"></span>Scheduled reports configured</li>
+        <li><span class="check"></span>Alert thresholds set (spend, CPA, ROAS)</li>
+      </ul>
+    </div>
+    <div class="fc-group">
+      <h4>Sign-Off Chain</h4>
+      <ul>
+        <li><span class="check"></span>Campaign builder self-review complete</li>
+        <li><span class="check"></span>Peer QA review completed</li>
+        <li><span class="check"></span>Analytics team tracking sign-off</li>
+        <li><span class="check"></span>Creative / brand team sign-off</li>
+        <li><span class="check"></span>Legal / compliance approval (if required)</li>
+        <li><span class="check"></span>Account lead approval received</li>
+        <li><span class="check"></span>Client sign-off obtained (if contractual)</li>
+        <li><span class="check"></span>Launch authorisation issued</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="f-label">Performance Media QA Playbook</div>
+    <div class="f-label" style="margin-top:4px; color: rgba(122,122,150,0.5);">Social · Search · Programmatic · Make Good</div>
+  </div>
+  <div class="f-version">QA v1.0</div>
+</footer>
+
+<script>
+function showTab(id, btn, type) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
